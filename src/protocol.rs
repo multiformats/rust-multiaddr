@@ -269,6 +269,13 @@ impl<'a> Protocol<'a> {
                 }
 
                 let decoded = multibase::Base::Base32Lower.decode(s)?;
+                // A garlic32 address is either a 32-byte b32 address or an
+                // encrypted leaseset of at least 35 bytes. The string length
+                // check above lets 55 characters through, which decode to 34
+                // bytes.
+                if decoded.len() < 35 && decoded.len() != 32 {
+                    return Err(Error::InvalidProtocolString);
+                }
                 Ok(Protocol::Garlic32(Cow::from(decoded)))
             }
             "sni" => {
